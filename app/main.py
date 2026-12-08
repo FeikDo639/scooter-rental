@@ -2,7 +2,7 @@ import socket
 
 from fastapi import FastAPI, Request
 
-from app.api import auth, health, reservations, scooters, zones
+from app.api import auth, health, reservations, rides, scooters, tariffs, zones
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 
@@ -28,7 +28,8 @@ app.include_router(auth.router)
 app.include_router(scooters.router)
 app.include_router(reservations.router)
 app.include_router(zones.router)
+app.include_router(tariffs.router)
+app.include_router(rides.router)
 
-# TODO(teammates): register remaining routers here
-#   app.include_router(rides.router)       # rides + tariffication module
+# TODO(teammates): register remaining router here
 #   app.include_router(telemetry.router)   # telemetry + admin stats module
