@@ -1,4 +1,5 @@
-"""Telemetry worker: reads the Redis Stream through a consumer group and writes PostgreSQL.
+"""Telemetry worker: reads the Redis Stream through a consumer group and writes PostgreSQL,
+and every JOBS_INTERVAL_S seconds runs the periodic jobs (reservation expiry, low battery, offline).
 
 At-least-once delivery: a message is XACKed only AFTER its DB transaction committed. If the worker dies
 in between, the message stays pending and is re-delivered (XAUTOCLAIM); the UNIQUE event_id makes the
@@ -10,6 +11,7 @@ import os
 import signal
 import socket
 import threading
+import time
 from collections import Counter
 
 import redis
@@ -17,6 +19,7 @@ import redis
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.redis_client import get_redis
+from app.services.periodic_jobs import run_periodic_jobs
 from app.services.telemetry_processor import process_event
 
 log = logging.getLogger("worker")
@@ -25,6 +28,7 @@ GROUP = "telemetry-workers"
 BATCH = 100
 BLOCK_MS = 1000  # must stay below the Redis client's socket_timeout (2 s)
 CLAIM_IDLE_MS = 30_000  # take over messages another consumer received but did not acknowledge for 30 s
+JOBS_INTERVAL_S = 30
 
 
 def ensure_group(r: redis.Redis) -> None:
@@ -78,7 +82,13 @@ def run(stop: threading.Event) -> None:
     consumer = f"{socket.gethostname()}-{os.getpid()}"
     ensure_group(r)
     log.info("worker started: stream=%s group=%s consumer=%s", get_settings().telemetry_stream, GROUP, consumer)
+    next_jobs_at = 0.0  # run the periodic jobs right after start, then every JOBS_INTERVAL_S seconds
     while not stop.is_set():
+        if time.monotonic() >= next_jobs_at:
+            results = run_periodic_jobs()
+            if any(results.values()):
+                log.info("periodic jobs: %s", results)
+            next_jobs_at = time.monotonic() + JOBS_INTERVAL_S
         try:
             outcomes = consume_once(r, consumer)
             if outcomes:
