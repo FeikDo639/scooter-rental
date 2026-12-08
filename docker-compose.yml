@@ -72,7 +72,18 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  # TODO(telemetry/workers owner): add `worker` service here (same image, different command).
+  worker:
+    build: .
+    command: ["python", "-m", "app.worker"]
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      disable: true # the image's HEALTHCHECK probes the API port, which the worker does not serve
+    restart: unless-stopped
 
   tests:
     profiles: ["test"]
