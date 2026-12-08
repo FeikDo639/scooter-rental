@@ -12,7 +12,17 @@ from app.core.security import hash_password
 from app.main import app
 from app.models import Role, Scooter, ScooterStatus, User
 
-TABLES = ["idempotency_keys", "reservations", "scooter_status_log", "scooters", "users"]
+TABLES = [
+    "payments",
+    "rides",
+    "tariffs",
+    "geo_zones",
+    "idempotency_keys",
+    "reservations",
+    "scooter_status_log",
+    "scooters",
+    "users",
+]
 
 
 @pytest.fixture(scope="session", autouse=True)
