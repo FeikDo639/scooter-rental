@@ -1,0 +1,17 @@
+[project]
+name = "scooter-rental"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=app --cov-report=term-missing --cov-report=xml:/tmp/coverage.xml"
+markers = ["integration: needs PostgreSQL"]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
