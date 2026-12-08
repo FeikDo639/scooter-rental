@@ -1,13 +1,14 @@
-"""Idempotent seed: one admin, one demo user, scooters and Almaty geo-zones. Safe to run on every start."""
+"""Idempotent seed: admin, demo user, scooters, Almaty geo-zones, and default tariff."""
 
 import random
+from decimal import Decimal
 
 from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.security import hash_password
-from app.models import GeoZone, Role, Scooter, ScooterStatus, User, ZoneType
+from app.models import GeoZone, Role, Scooter, ScooterStatus, Tariff, User, ZoneType
 from app.services.zones import compute_bbox
 
 ALMATY_CENTER = (43.2389, 76.8897)
@@ -52,6 +53,17 @@ def main() -> None:
     with SessionLocal() as db:
         upsert_user(db, s.seed_admin_email, s.seed_admin_password, "Fleet Admin", Role.ADMIN)
         upsert_user(db, "rider@example.com", "rider12345", "Demo Rider", Role.USER)
+        if db.scalar(select(Tariff).where(Tariff.name == "Standard Almaty")) is None:
+            db.add(
+                Tariff(
+                    name="Standard Almaty",
+                    unlock_fee=Decimal("100.00"),
+                    per_minute=Decimal("35.00"),
+                    pause_per_minute=Decimal("10.00"),
+                    currency="KZT",
+                    is_active=True,
+                )
+            )
         for i in range(1, 21):
             serial = f"SC-{i:04d}"
             if db.scalar(select(Scooter).where(Scooter.serial_number == serial)) is None:
