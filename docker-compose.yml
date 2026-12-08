@@ -84,6 +84,7 @@ services:
       <<: *app-env
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-scooter}:${POSTGRES_PASSWORD:-scooter_dev_pw}@postgres:5432/scooter_test
       PASSWORD_HASH_ITERATIONS: "1000"
+      TELEMETRY_STREAM: telemetry_test
     command: ["pytest"]
     depends_on:
       postgres:
