@@ -17,6 +17,9 @@ class Settings(BaseSettings):
 
     reservation_ttl_minutes: int = 10
     min_battery_to_reserve: int = 15
+    telemetry_api_key: str = "dev-device-key-change-me"
+    telemetry_stream: str = "telemetry"
+    telemetry_stream_maxlen: int = 100_000
 
     seed_admin_email: str = "admin@example.com"
     seed_admin_password: str = "admin12345"

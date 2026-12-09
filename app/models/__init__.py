@@ -4,6 +4,7 @@ from app.models.idempotency import IdempotencyKey
 from app.models.reservation import Reservation, ReservationStatus
 from app.models.ride import Payment, PaymentStatus, Ride, RideStatus, Tariff
 from app.models.scooter import Scooter, ScooterStatus, ScooterStatusLog
+from app.models.telemetry import TelemetryEvent
 from app.models.user import Role, User
 
 __all__ = [
@@ -21,6 +22,7 @@ __all__ = [
     "ScooterStatus",
     "ScooterStatusLog",
     "Tariff",
+    "TelemetryEvent",
     "User",
     "ZoneType",
 ]

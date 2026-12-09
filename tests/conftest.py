@@ -20,6 +20,7 @@ TABLES = [
     "idempotency_keys",
     "reservations",
     "scooter_status_log",
+    "telemetry_events",
     "scooters",
     "users",
 ]
