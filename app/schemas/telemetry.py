@@ -1,6 +1,7 @@
 import uuid
+from datetime import datetime
 
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class TelemetryIn(BaseModel):
@@ -18,3 +19,17 @@ class TelemetryIn(BaseModel):
 class TelemetryAccepted(BaseModel):
     event_id: uuid.UUID
     status: str = "queued"
+
+
+class TelemetryEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_id: uuid.UUID
+    scooter_id: uuid.UUID
+    lat: float
+    lng: float
+    battery_level: int
+    speed_kmh: float
+    recorded_at: datetime
+    received_at: datetime

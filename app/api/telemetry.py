@@ -1,16 +1,22 @@
 import hmac
+import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from fastapi.security import HTTPAuthorizationCredentials
+from sqlalchemy import select
 
-from app.api.deps import DbSession, bearer, get_current_user
+from app.api.deps import AdminUser, DbSession, bearer, get_current_user
 from app.core.config import get_settings
+from app.core.errors import not_found
+from app.models.scooter import Scooter
+from app.models.telemetry import TelemetryEvent
 from app.models.user import Role
-from app.schemas.telemetry import TelemetryAccepted, TelemetryIn
+from app.schemas.telemetry import TelemetryAccepted, TelemetryEventOut, TelemetryIn
 from app.services import telemetry_service
 
 router = APIRouter(prefix="/api/v1/telemetry", tags=["telemetry"])
+scooter_router = APIRouter(prefix="/api/v1/scooters", tags=["telemetry"])
 
 
 def telemetry_source(
@@ -36,3 +42,22 @@ TelemetrySource = Annotated[str, Depends(telemetry_source)]
 def ingest_telemetry(body: TelemetryIn, _: TelemetrySource) -> TelemetryAccepted:
     event_id = telemetry_service.publish_event(body)
     return TelemetryAccepted(event_id=event_id)
+
+
+@scooter_router.get("/{scooter_id}/telemetry", response_model=list[TelemetryEventOut])
+def scooter_telemetry_history(
+    scooter_id: uuid.UUID,
+    db: DbSession,
+    _: AdminUser,
+    limit: Annotated[int, Query(ge=1, le=500)] = 50,
+) -> list[TelemetryEvent]:
+    """Latest pings of one scooter, newest first (admin only: it is a location history)."""
+    if db.get(Scooter, scooter_id) is None:
+        raise not_found("Scooter")
+    q = (
+        select(TelemetryEvent)
+        .where(TelemetryEvent.scooter_id == scooter_id)
+        .order_by(TelemetryEvent.recorded_at.desc(), TelemetryEvent.id.desc())
+        .limit(limit)
+    )
+    return list(db.scalars(q).all())
