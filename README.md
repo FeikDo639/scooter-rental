@@ -53,11 +53,11 @@ curl -s -X POST localhost:8080/api/v1/reservations -H "Authorization: Bearer $TO
 
 | # | Module | Owner | Status |
 |---|---|---|---|
-| 1 | **Core platform**: Docker/compose/nginx, DB + migrations + seed, auth & RBAC, idempotency, scooters, reservations, scooter state machine | Member 1 (_your name_) | ✅ done |
-| 2 | **Rides & tariffication** (tariffs, rides, pricing, payments) | Member 2 (_name_) | ⏳ see [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md) |
-| 3 | **Geo-zones** (parking / no-parking / slow zones, ride-end validation) | Member N (_name_) | ⏳ |
-| 4 | **Telemetry & workers** (device pings, Redis stream, reservation expiry worker, admin stats) | Member N (_name_) | ⏳ |
-| 5 | Optional 5th member: **Wallet / payments & fines** | Member N (_name_) | ⏳ |
+| 1 | **Core platform**: Docker/compose/nginx, DB + migrations + seed, auth & RBAC, idempotency, scooters, reservations, scooter state machine | Ильяс | ✅done |
+| 2 | **Rides & tariffication** (tariffs, rides, pricing, payments) | Сабыржан | ✅done |
+| 3 | **Geo-zones** (parking / no-parking / slow zones, ride-end validation) | Сабыржан | ✅done |
+| 4 | **Telemetry & workers** (device pings, Redis stream, reservation expiry worker, admin stats) | Даурен | ✅done |
+| 5 | Optional 5th member: **Wallet / payments & fines** | Бейбарыс | ✅done |
 
 Shared (everyone): diagrams (HLD/LLD/ERD), slide deck, load benchmark.
 
