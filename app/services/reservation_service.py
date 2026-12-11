@@ -102,6 +102,13 @@ def get_reservation_locked(db: Session, reservation_id: uuid.UUID) -> Reservatio
 
 
 def cancel_reservation(db: Session, reservation_id: uuid.UUID, actor_id: uuid.UUID, is_admin: bool) -> Reservation:
+    # Lock order scooter -> reservation, the same as create_reservation / start_ride use for a held reservation.
+    # Locking the reservation first deadlocked with a parallel start_ride on the same scooter (found by the
+    # load benchmark, docs/benchmarks). scooter_id never changes, so it is safe to read it without a lock.
+    scooter_id = db.scalar(select(Reservation.scooter_id).where(Reservation.id == reservation_id))
+    if scooter_id is None:
+        raise not_found("Reservation")
+    scooter = _lock_scooter(db, scooter_id)
     reservation = get_reservation_locked(db, reservation_id)
     if reservation.user_id != actor_id and not is_admin:
         raise not_found("Reservation")  # do not leak existence of other users' reservations
@@ -110,7 +117,6 @@ def cancel_reservation(db: Session, reservation_id: uuid.UUID, actor_id: uuid.UU
     if reservation.status != ReservationStatus.ACTIVE.value:
         raise AppError(409, "reservation_not_active", f"Reservation is {reservation.status}")
 
-    scooter = _lock_scooter(db, reservation.scooter_id)
     reservation.status = ReservationStatus.CANCELLED.value
     reservation.closed_at = _now()
     transition(db, scooter, ScooterStatus.AVAILABLE, reason="reservation_cancelled", actor_user_id=actor_id)
