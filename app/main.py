@@ -1,7 +1,7 @@
 import socket
 
 from fastapi import FastAPI, Request
-from app.api import admin, auth, health, reservations, rides, scooters, tariffs, telemetry, zones
+from app.api import admin, auth, health, reservations, rides, scooters, tariffs, telemetry, wallet, zones
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 
@@ -10,7 +10,7 @@ INSTANCE = socket.gethostname()
 app = FastAPI(
     title=get_settings().app_name,
     version="0.1.0",
-    description="Distributed backend for scooter / e-scooter rental: reservations, rides, tariffs, geo-zones, telemetry.",
+    description="Distributed backend for scooter / e-scooter rental: reservations, rides, tariffs, geo-zones, telemetry, wallet & fines.",
 )
 register_error_handlers(app)
 
@@ -32,6 +32,4 @@ app.include_router(rides.router)
 app.include_router(telemetry.router)
 app.include_router(telemetry.scooter_router)
 app.include_router(admin.router)
-
-# TODO(teammates): register remaining router here
-#   app.include_router(telemetry.router)   # telemetry + admin stats module
+app.include_router(wallet.router)
