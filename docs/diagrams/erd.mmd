@@ -1,0 +1,148 @@
+erDiagram
+    users ||--o{ reservations : makes
+    users ||--o{ rides : takes
+    users ||--o| wallets : owns
+    users ||--o{ fines : "is fined"
+    users ||--o{ idempotency_keys : sends
+    users |o--o{ scooter_status_log : "acts in"
+    scooters ||--o{ reservations : "is held by"
+    scooters ||--o{ rides : "is used in"
+    scooters ||--o{ scooter_status_log : has
+    scooters ||--o{ telemetry_events : reports
+    tariffs ||--o{ rides : prices
+    reservations |o--o| rides : "converts to"
+    rides ||--o| payments : "paid by"
+    rides ||--o{ fines : "fined for"
+    geo_zones |o--o{ fines : "violated in"
+    wallets ||--o{ wallet_transactions : "ledger of"
+    rides |o--o{ wallet_transactions : "charged in"
+    fines |o--o{ wallet_transactions : "charged / refunded in"
+
+    users {
+        uuid id PK
+        varchar email UK
+        varchar password_hash "pbkdf2_sha256"
+        varchar full_name
+        varchar role "CHECK user|admin"
+        bool is_active
+        timestamptz created_at
+    }
+    scooters {
+        uuid id PK
+        varchar serial_number UK
+        varchar model
+        varchar status "CHECK 5 states"
+        int battery_level "CHECK 0..100"
+        float lat
+        float lng
+        timestamptz last_seen_at
+    }
+    scooter_status_log {
+        uuid id PK
+        uuid scooter_id FK
+        varchar from_status
+        varchar to_status
+        varchar reason
+        uuid actor_user_id FK "NULL"
+        timestamptz created_at
+    }
+    reservations {
+        uuid id PK
+        uuid user_id FK
+        uuid scooter_id FK
+        varchar status "ACTIVE|CANCELLED|EXPIRED|CONVERTED"
+        timestamptz expires_at
+        timestamptz closed_at
+    }
+    idempotency_keys {
+        uuid id PK
+        uuid user_id FK
+        varchar key "UK(user_id,key)"
+        varchar request_hash "sha256"
+        int status_code
+        jsonb response_body
+    }
+    geo_zones {
+        uuid id PK
+        varchar name UK
+        varchar type "PARKING|NO_PARKING|SLOW|FORBIDDEN"
+        jsonb polygon
+        int speed_limit_kmh "NULL"
+        float min_lat "bbox index"
+        float max_lat
+        float min_lng
+        float max_lng
+        bool is_active
+    }
+    tariffs {
+        uuid id PK
+        varchar name UK
+        numeric unlock_fee "10,2"
+        numeric per_minute "10,2"
+        numeric pause_per_minute "10,2"
+        varchar currency
+        bool is_active
+        timestamptz valid_from
+    }
+    rides {
+        uuid id PK
+        uuid user_id FK
+        uuid scooter_id FK
+        uuid tariff_id FK
+        uuid reservation_id FK "NULL"
+        varchar status "ACTIVE|FINISHED"
+        numeric unlock_fee_snapshot
+        numeric per_minute_snapshot
+        timestamptz started_at
+        timestamptz ended_at
+        float start_lat
+        float end_lat
+        int distance_m
+        numeric price_total
+    }
+    payments {
+        uuid id PK
+        uuid ride_id FK,UK
+        numeric amount
+        varchar currency
+        varchar status "PENDING|PAID|FAILED"
+    }
+    telemetry_events {
+        bigint id PK "BIGSERIAL"
+        uuid event_id UK "dedup"
+        uuid scooter_id FK
+        float lat
+        float lng
+        int battery_level
+        float speed_kmh
+        timestamptz recorded_at
+        timestamptz received_at
+    }
+    wallets {
+        uuid id PK
+        uuid user_id FK,UK
+        numeric balance "12,2 cached ledger sum"
+        varchar currency
+    }
+    wallet_transactions {
+        uuid id PK
+        uuid wallet_id FK
+        varchar type "TOPUP|RIDE_PAYMENT|FINE|FINE_REFUND"
+        numeric amount "signed, CHECK sign by type"
+        numeric balance_after
+        uuid ride_id FK "NULL"
+        uuid fine_id FK "NULL"
+        timestamptz created_at
+    }
+    fines {
+        uuid id PK
+        uuid user_id FK
+        uuid ride_id FK
+        uuid zone_id FK "NULL"
+        float lat
+        float lng
+        numeric amount
+        varchar reason
+        varchar status "CHARGED|CANCELLED"
+        uuid issued_by FK
+    }

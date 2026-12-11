@@ -1,0 +1,94 @@
+classDiagram
+    direction TB
+    class User {
+        +UUID id
+        +str email
+        +Role role
+        +bool is_active
+    }
+    class Scooter {
+        +UUID id
+        +str serial_number
+        +ScooterStatus status
+        +int battery_level
+        +float lat, lng
+        +datetime last_seen_at
+    }
+    class ScooterStatus {
+        <<enumeration>>
+        AVAILABLE
+        RESERVED
+        IN_RIDE
+        MAINTENANCE
+        OFFLINE
+    }
+    class Reservation {
+        +UUID id
+        +ReservationStatus status
+        +datetime expires_at
+    }
+    class Tariff {
+        +Decimal unlock_fee
+        +Decimal per_minute
+        +bool is_active
+    }
+    class Ride {
+        +RideStatus status
+        +Decimal unlock_fee_snapshot
+        +Decimal per_minute_snapshot
+        +Decimal price_total
+        +int distance_m
+    }
+    class Payment {
+        +Decimal amount
+        +PaymentStatus status
+    }
+    class GeoZone {
+        +ZoneType type
+        +list polygon
+        +bbox min/max lat/lng
+    }
+    class Wallet {
+        +Decimal balance
+        +str currency
+    }
+    class WalletTransaction {
+        <<append-only>>
+        +WalletTxType type
+        +Decimal amount
+        +Decimal balance_after
+    }
+    class Fine {
+        +Decimal amount
+        +FineStatus status
+        +str reason
+    }
+    class TelemetryEvent {
+        +UUID event_id
+        +float lat, lng
+        +int battery_level
+        +datetime recorded_at
+    }
+    class IdempotencyKey {
+        +str key
+        +str request_hash
+        +int status_code
+        +json response_body
+    }
+
+    User "1" --> "0..*" Reservation
+    User "1" --> "0..*" Ride
+    User "1" --> "0..1" Wallet
+    User "1" --> "0..*" IdempotencyKey
+    Scooter "1" --> "0..*" Reservation
+    Scooter "1" --> "0..*" Ride
+    Scooter "1" --> "0..*" TelemetryEvent
+    Scooter --> ScooterStatus
+    Tariff "1" --> "0..*" Ride : snapshot copied
+    Reservation "0..1" --> "0..1" Ride : CONVERTED
+    Ride "1" --> "0..1" Payment
+    Ride "1" --> "0..*" Fine
+    GeoZone "0..1" --> "0..*" Fine
+    Wallet "1" *-- "0..*" WalletTransaction
+    Fine "0..1" --> "0..2" WalletTransaction : FINE / FINE_REFUND
+    Ride "0..1" --> "0..1" WalletTransaction : RIDE_PAYMENT
