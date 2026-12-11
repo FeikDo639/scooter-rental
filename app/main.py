@@ -1,7 +1,7 @@
 import socket
 
 from fastapi import FastAPI, Request
-from app.api import admin, auth, health, reservations, rides, scooters, tariffs, telemetry, wallet, zones
+from app.api import admin, auth, fines, health, reservations, rides, scooters, tariffs, telemetry, wallet, zones
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 
@@ -33,3 +33,4 @@ app.include_router(telemetry.router)
 app.include_router(telemetry.scooter_router)
 app.include_router(admin.router)
 app.include_router(wallet.router)
+app.include_router(fines.router)
