@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    participant C as Rider app
+    participant N as nginx
+    participant A as API replica
+    participant DB as PostgreSQL
+    C->>N: POST /rides/{id}/end {lat,lng}<br/>Idempotency-Key: K
+    N->>A: forward (any replica)
+    A->>DB: BEGIN, SELECT idempotency_keys (user, K)
+    alt K already stored
+        DB-->>A: stored 200 + body
+        A-->>C: same response, Idempotent-Replayed: true
+    else new key
+        A->>DB: INSERT key K ON CONFLICT DO NOTHING
+        Note over DB: a parallel retry with K waits here<br/>on the unique index
+        A->>DB: SELECT ride FOR UPDATE
+        A->>DB: zones containing (lat,lng): bbox index + ray casting
+        alt not in PARKING / in NO_PARKING
+            A->>DB: ROLLBACK (key is not stored)
+            A-->>C: 409 parking_not_allowed
+        else parking allowed
+            A->>DB: SELECT scooter FOR UPDATE
+            A->>A: price = unlock_fee + ceil(min) x per_minute (snapshot)
+            A->>DB: UPDATE ride FINISHED, scooter IN_RIDE->AVAILABLE + status_log
+            A->>DB: INSERT payment (ride_id UNIQUE)
+            A->>DB: wallet INSERT ON CONFLICT + SELECT FOR UPDATE
+            A->>DB: INSERT wallet_transactions RIDE_PAYMENT, UPDATE balance
+            A->>DB: UPDATE key K SET response, COMMIT
+            A-->>C: 200 ride + payment
+        end
+    end

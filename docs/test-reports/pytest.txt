@@ -1,0 +1,187 @@
+# docker compose --profile test run --rm tests pytest -o addopts='' -v --cov=app --cov-report=term-missing
+# run: 2026-12-11 (UTC), branch feature/wallet-fines + lock-order fix (app/services/reservation_service.py)
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-6.0.0, anyio-4.16.0
+collecting ... collected 109 items
+
+tests/integration/test_admin_stats.py::test_stats_require_admin PASSED   [  0%]
+tests/integration/test_admin_stats.py::test_stats_on_empty_system PASSED [  1%]
+tests/integration/test_admin_stats.py::test_stats_count_scooters_rides_reservations_and_revenue PASSED [  2%]
+tests/integration/test_auth.py::test_register_login_me PASSED            [  3%]
+tests/integration/test_auth.py::test_register_duplicate_email PASSED     [  4%]
+tests/integration/test_auth.py::test_register_validation PASSED          [  5%]
+tests/integration/test_auth.py::test_login_wrong_password PASSED         [  6%]
+tests/integration/test_auth.py::test_me_requires_token PASSED            [  7%]
+tests/integration/test_auth.py::test_health PASSED                       [  8%]
+tests/integration/test_auth.py::test_inactive_user_rejected PASSED       [  9%]
+tests/integration/test_lock_order.py::test_cancel_and_foreign_start_on_same_scooter_never_deadlock PASSED [ 10%]
+tests/integration/test_periodic_jobs.py::test_overdue_reservation_is_expired_and_scooter_released PASSED [ 11%]
+tests/integration/test_periodic_jobs.py::test_reservation_that_is_not_overdue_is_left_alone PASSED [ 11%]
+tests/integration/test_periodic_jobs.py::test_expiry_skips_rows_locked_by_another_transaction PASSED [ 12%]
+tests/integration/test_periodic_jobs.py::test_low_battery_available_scooter_goes_to_maintenance PASSED [ 13%]
+tests/integration/test_periodic_jobs.py::test_silent_scooter_goes_offline PASSED [ 14%]
+tests/integration/test_periodic_jobs.py::test_run_periodic_jobs_runs_every_job PASSED [ 15%]
+tests/integration/test_periodic_jobs.py::test_failing_job_does_not_stop_the_others PASSED [ 16%]
+tests/integration/test_reservations.py::test_reserve_and_cancel PASSED   [ 17%]
+tests/integration/test_reservations.py::test_cannot_reserve_unavailable_or_low_battery PASSED [ 18%]
+tests/integration/test_reservations.py::test_one_active_reservation_per_user PASSED [ 19%]
+tests/integration/test_reservations.py::test_other_user_cannot_see_or_cancel PASSED [ 20%]
+tests/integration/test_reservations.py::test_expired_reservation_frees_scooter PASSED [ 21%]
+tests/integration/test_reservations.py::test_idempotent_retry_returns_same_reservation PASSED [ 22%]
+tests/integration/test_reservations.py::test_idempotency_key_reuse_with_different_body PASSED [ 22%]
+tests/integration/test_reservations.py::test_failed_request_does_not_store_key PASSED [ 23%]
+tests/integration/test_reservations.py::test_concurrent_reservations_same_scooter_only_one_wins PASSED [ 24%]
+tests/integration/test_reservations.py::test_concurrent_retries_same_idempotency_key_execute_once PASSED [ 25%]
+tests/integration/test_rides.py::test_tariff_crud_and_rbac PASSED        [ 26%]
+tests/integration/test_rides.py::test_ride_lifecycle_snapshot_and_zone_validation PASSED [ 27%]
+tests/integration/test_rides.py::test_start_ride_from_reservation_and_rules PASSED [ 28%]
+tests/integration/test_rides.py::test_concurrent_start_same_scooter_only_one_wins PASSED [ 29%]
+tests/integration/test_rides.py::test_concurrent_end_same_idempotency_key_one_payment PASSED [ 30%]
+tests/integration/test_scooters.py::test_admin_creates_scooter PASSED    [ 31%]
+tests/integration/test_scooters.py::test_user_cannot_create_scooter PASSED [ 32%]
+tests/integration/test_scooters.py::test_create_validation PASSED        [ 33%]
+tests/integration/test_scooters.py::test_list_filters_and_pagination PASSED [ 33%]
+tests/integration/test_scooters.py::test_get_scooter_404 PASSED          [ 34%]
+tests/integration/test_scooters.py::test_admin_update_scooter PASSED     [ 35%]
+tests/integration/test_scooters.py::test_admin_status_change_and_rules PASSED [ 36%]
+tests/integration/test_telemetry.py::test_requires_credentials PASSED    [ 37%]
+tests/integration/test_telemetry.py::test_wrong_device_key_rejected PASSED [ 38%]
+tests/integration/test_telemetry.py::test_regular_user_is_forbidden PASSED [ 39%]
+tests/integration/test_telemetry.py::test_device_key_accepted_and_event_queued PASSED [ 40%]
+tests/integration/test_telemetry.py::test_admin_token_accepted PASSED    [ 41%]
+tests/integration/test_telemetry.py::test_device_supplied_event_id_is_kept PASSED [ 42%]
+tests/integration/test_telemetry.py::test_invalid_payload_rejected[bad0] PASSED [ 43%]
+tests/integration/test_telemetry.py::test_invalid_payload_rejected[bad1] PASSED [ 44%]
+tests/integration/test_telemetry.py::test_invalid_payload_rejected[bad2] PASSED [ 44%]
+tests/integration/test_telemetry.py::test_invalid_payload_rejected[bad3] PASSED [ 45%]
+tests/integration/test_telemetry.py::test_invalid_payload_rejected[bad4] PASSED [ 46%]
+tests/integration/test_telemetry.py::test_invalid_payload_rejected[bad5] PASSED [ 47%]
+tests/integration/test_telemetry.py::test_redis_failure_returns_503 PASSED [ 48%]
+tests/integration/test_telemetry_read.py::test_history_requires_auth PASSED [ 49%]
+tests/integration/test_telemetry_read.py::test_history_is_admin_only PASSED [ 50%]
+tests/integration/test_telemetry_read.py::test_history_of_unknown_scooter_is_404 PASSED [ 51%]
+tests/integration/test_telemetry_read.py::test_history_is_newest_first_and_limited PASSED [ 52%]
+tests/integration/test_telemetry_read.py::test_history_contains_only_that_scooter PASSED [ 53%]
+tests/integration/test_telemetry_read.py::test_invalid_limit_is_rejected[0] PASSED [ 54%]
+tests/integration/test_telemetry_read.py::test_invalid_limit_is_rejected[501] PASSED [ 55%]
+tests/integration/test_telemetry_read.py::test_ping_flows_from_api_through_worker_to_history PASSED [ 55%]
+tests/integration/test_telemetry_worker.py::test_event_is_stored_and_scooter_updated PASSED [ 56%]
+tests/integration/test_telemetry_worker.py::test_duplicate_event_is_stored_once PASSED [ 57%]
+tests/integration/test_telemetry_worker.py::test_out_of_order_event_does_not_overwrite_scooter PASSED [ 58%]
+tests/integration/test_telemetry_worker.py::test_unknown_scooter_is_acked_and_dropped PASSED [ 59%]
+tests/integration/test_telemetry_worker.py::test_invalid_message_is_acked_and_dropped PASSED [ 60%]
+tests/integration/test_telemetry_worker.py::test_unacked_message_is_redelivered_after_crash PASSED [ 61%]
+tests/integration/test_telemetry_worker.py::test_redelivery_after_commit_before_ack_creates_no_duplicate PASSED [ 62%]
+tests/integration/test_wallet.py::test_wallet_created_lazily_with_zero_balance PASSED [ 63%]
+tests/integration/test_wallet.py::test_topup_is_idempotent_and_validated PASSED [ 64%]
+tests/integration/test_wallet.py::test_ride_end_debits_wallet PASSED     [ 65%]
+tests/integration/test_wallet.py::test_negative_balance_blocks_next_ride_until_topup PASSED [ 66%]
+tests/integration/test_wallet.py::test_admin_ending_ride_charges_the_rider PASSED [ 66%]
+tests/integration/test_wallet.py::test_concurrent_topups_are_all_applied PASSED [ 67%]
+tests/integration/test_wallet.py::test_concurrent_topups_with_same_key_credit_once PASSED [ 68%]
+tests/integration/test_wallet.py::test_concurrent_ride_end_same_key_debits_once PASSED [ 69%]
+tests/integration/test_wallet.py::test_ledger_is_append_only PASSED      [ 70%]
+tests/integration/test_wallet.py::test_fine_lifecycle_charge_and_refund PASSED [ 71%]
+tests/integration/test_wallet.py::test_fine_uses_scooter_position_by_default PASSED [ 72%]
+tests/integration/test_wallet.py::test_fine_rules PASSED                 [ 73%]
+tests/integration/test_wallet.py::test_concurrent_fines_for_same_ride_only_one_charged PASSED [ 74%]
+tests/integration/test_zones.py::test_zone_crud_filters_and_rbac PASSED  [ 75%]
+tests/integration/test_zones.py::test_invalid_polygon_rejected PASSED    [ 76%]
+tests/integration/test_zones.py::test_check_point_and_validate_ride_end PASSED [ 77%]
+tests/unit/test_pricing.py::test_calculate_price_edge_cases PASSED       [ 77%]
+tests/unit/test_pricing.py::test_haversine_meters PASSED                 [ 78%]
+tests/unit/test_scooter_state.py::test_every_status_has_transition_rules PASSED [ 79%]
+tests/unit/test_scooter_state.py::test_can_transition[AVAILABLE-RESERVED-True] PASSED [ 80%]
+tests/unit/test_scooter_state.py::test_can_transition[RESERVED-IN_RIDE-True] PASSED [ 81%]
+tests/unit/test_scooter_state.py::test_can_transition[RESERVED-AVAILABLE-True] PASSED [ 82%]
+tests/unit/test_scooter_state.py::test_can_transition[IN_RIDE-AVAILABLE-True] PASSED [ 83%]
+tests/unit/test_scooter_state.py::test_can_transition[RESERVED-MAINTENANCE-False] PASSED [ 84%]
+tests/unit/test_scooter_state.py::test_can_transition[IN_RIDE-RESERVED-False] PASSED [ 85%]
+tests/unit/test_scooter_state.py::test_can_transition[MAINTENANCE-RESERVED-False] PASSED [ 86%]
+tests/unit/test_scooter_state.py::test_can_transition[OFFLINE-IN_RIDE-False] PASSED [ 87%]
+tests/unit/test_scooter_state.py::test_can_transition[AVAILABLE-AVAILABLE-False] PASSED [ 88%]
+tests/unit/test_scooter_state.py::test_transition_changes_status_and_writes_audit_log PASSED [ 88%]
+tests/unit/test_scooter_state.py::test_illegal_transition_raises_409_and_keeps_status PASSED [ 89%]
+tests/unit/test_security.py::test_password_hash_roundtrip PASSED         [ 90%]
+tests/unit/test_security.py::test_password_hash_is_salted PASSED         [ 91%]
+tests/unit/test_security.py::test_verify_rejects_malformed_hash[] PASSED [ 92%]
+tests/unit/test_security.py::test_verify_rejects_malformed_hash[garbage] PASSED [ 93%]
+tests/unit/test_security.py::test_verify_rejects_malformed_hash[md5$1$a$b] PASSED [ 94%]
+tests/unit/test_security.py::test_jwt_roundtrip_and_tamper_detection PASSED [ 95%]
+tests/unit/test_security.py::test_fingerprint_is_stable_and_order_independent PASSED [ 96%]
+tests/unit/test_zones.py::test_point_inside_and_outside_square PASSED    [ 97%]
+tests/unit/test_zones.py::test_point_on_edge_and_vertex PASSED           [ 98%]
+tests/unit/test_zones.py::test_concave_polygon PASSED                    [ 99%]
+tests/unit/test_zones.py::test_compute_bbox_and_schema_validation PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.12.16-final-0 ----------
+Name                                  Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------------------
+app/__init__.py                           0      0      0      0   100%
+app/api/__init__.py                       0      0      0      0   100%
+app/api/admin.py                          8      0      0      0   100%
+app/api/auth.py                          28      0      2      0   100%
+app/api/deps.py                          31      0      6      0   100%
+app/api/fines.py                         45      2      8      3    91%   94->96, 97, 106
+app/api/health.py                        25      4      0      0    84%   24-25, 29-30
+app/api/reservations.py                  42      1      4      1    96%   66
+app/api/rides.py                         44      1      4      2    94%   95->97, 105
+app/api/scooters.py                      60      3     18      3    92%   33, 63, 78
+app/api/tariffs.py                       40      3      6      1    91%   24->26, 53-55
+app/api/telemetry.py                     36      0      8      0   100%
+app/api/wallet.py                        34      0      4      0   100%
+app/api/zones.py                         74      3     24      6    91%   30->32, 32->34, 34->36, 36->38, 38->40, 40->42, 107-109
+app/core/__init__.py                      0      0      0      0   100%
+app/core/config.py                       24      0      0      0   100%
+app/core/db.py                           11      0      0      0   100%
+app/core/errors.py                       14      0      0      0   100%
+app/core/redis_client.py                  6      0      0      0   100%
+app/core/security.py                     32      0      2      0   100%
+app/main.py                              25      0      0      0   100%
+app/models/__init__.py                   10      0      0      0   100%
+app/models/base.py                       12      0      0      0   100%
+app/models/geo_zone.py                   23      0      0      0   100%
+app/models/idempotency.py                17      0      0      0   100%
+app/models/reservation.py                21      0      0      0   100%
+app/models/ride.py                       54      0      0      0   100%
+app/models/scooter.py                    33      0      0      0   100%
+app/models/telemetry.py                  19      0      0      0   100%
+app/models/user.py                       15      0      0      0   100%
+app/models/wallet.py                     48      0      0      0   100%
+app/schemas/__init__.py                   0      0      0      0   100%
+app/schemas/auth.py                      21      0      0      0   100%
+app/schemas/geo_zone.py                  61      0     16      0   100%
+app/schemas/reservation.py               15      0      0      0   100%
+app/schemas/ride.py                      67      0      0      0   100%
+app/schemas/scooter.py                   35      0      0      0   100%
+app/schemas/stats.py                     10      0      0      0   100%
+app/schemas/telemetry.py                 25      0      0      0   100%
+app/schemas/wallet.py                    48      0      0      0   100%
+app/services/__init__.py                  0      0      0      0   100%
+app/services/fine_service.py             49      3     16      1    94%   79-80, 89
+app/services/idempotency.py              47      2     12      2    93%   35, 59
+app/services/periodic_jobs.py            39      0      6      0   100%
+app/services/reservation_service.py      74      5     26      5    90%   43->45, 72->75, 92-93, 100, 110, 116
+app/services/ride_service.py             97      5     22      4    92%   50, 57, 91->93, 117-118, 132
+app/services/scooter_state.py            14      0      2      0   100%
+app/services/stats_service.py            16      0      2      0   100%
+app/services/telemetry_processor.py      34      1      8      1    95%   32
+app/services/telemetry_service.py        17      0      0      0   100%
+app/services/wallet_service.py           44      2      8      2    92%   70, 81
+app/services/zones.py                    47      0     18      0   100%
+app/worker.py                            81     36     22      2    50%   37-39, 46, 51-53, 81-104, 108-112, 116
+---------------------------------------------------------------------------------
+TOTAL                                  1672     71    244     33    94%
+
+======================= 109 passed, 1 warning in 15.92s ========================

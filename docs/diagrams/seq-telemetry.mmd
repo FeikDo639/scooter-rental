@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant D as Scooter device
+    participant A as API replica
+    participant R as Redis Stream
+    participant W as worker
+    participant DB as PostgreSQL
+    D->>A: POST /telemetry (X-Device-Key, event_id)
+    A->>A: validate (Pydantic)
+    A->>R: XADD telemetry MAXLEN ~100000
+    A-->>D: 202 Accepted (DB not touched)
+    loop every 2 s block
+        W->>R: XREADGROUP telemetry-workers
+        R-->>W: batch of messages
+        W->>DB: BEGIN, INSERT telemetry_events ON CONFLICT (event_id) DO NOTHING
+        W->>DB: SELECT scooter FOR UPDATE
+        alt recorded_at newer than last_seen_at
+            W->>DB: UPDATE lat, lng, battery, last_seen_at
+        else stale / out of order
+            Note over W,DB: kept in history, scooter not overwritten
+        end
+        W->>DB: COMMIT
+        W->>R: XACK (only after commit)
+    end
+    Note over W,R: crash between COMMIT and XACK -> message re-delivered<br/>(XAUTOCLAIM) -> UNIQUE event_id makes it a no-op

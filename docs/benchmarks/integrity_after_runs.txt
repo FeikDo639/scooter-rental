@@ -1,0 +1,15 @@
+# Data integrity after runs 1-4 (2026-12-11T05:37Z), database 'scooter'
+                        k                        |   v   
+-------------------------------------------------+-------
+ rides total                                     | 6437
+ payments total                                  | 6433
+ finished rides without exactly one RIDE_PAYMENT | 0
+ wallets whose balance <> ledger sum             | 0
+ scooters with >1 ACTIVE reservation             | 0
+ scooters with >1 ACTIVE ride                    | 0
+ IN_RIDE scooters without active ride            | 0
+ ACTIVE rides on non-IN_RIDE scooter             | 0
+ wallet_transactions rows                        | 9033
+ telemetry_events rows                           | 73961
+(10 rows)
+

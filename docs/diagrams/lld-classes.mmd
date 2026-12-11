@@ -1,0 +1,107 @@
+classDiagram
+    direction LR
+    class RidesRouter {
+        <<api /api/v1/rides>>
+        +start_ride(body, Idempotency-Key)
+        +end_ride(id, body, Idempotency-Key)
+        +list_my_rides()
+        +get_ride(id)
+    }
+    class ReservationsRouter {
+        <<api /api/v1/reservations>>
+        +create(body, Idempotency-Key)
+        +cancel(id, Idempotency-Key)
+    }
+    class WalletRouter {
+        <<api /api/v1/wallet>>
+        +get_wallet()
+        +top_up(body, Idempotency-Key)
+        +list_transactions()
+    }
+    class FinesRouter {
+        <<api /api/v1/fines>>
+        +issue_fine(body) admin
+        +cancel_fine(id) admin
+    }
+    class TelemetryRouter {
+        <<api /api/v1/telemetry>>
+        +ingest(ping) 202
+    }
+    class Idempotency {
+        <<service>>
+        +run_idempotent(db, user_id, key, method, path, payload, handler)
+        +request_fingerprint()
+    }
+    class ReservationService {
+        <<service>>
+        +create_reservation(db, user_id, scooter_id)
+        +cancel_reservation(db, id, actor, is_admin)
+        +expire_if_overdue(db, reservation) bool
+    }
+    class RideService {
+        <<service>>
+        +start_ride(db, user_id, scooter_id) Ride
+        +end_ride(db, ride_id, actor, is_admin, lat, lng) Ride, Payment
+        +calculate_price(start, end, unlock_fee, per_minute) Decimal
+    }
+    class ScooterState {
+        <<service>>
+        +can_transition(current, target) bool
+        +transition(db, scooter, target, reason, actor)
+    }
+    class Zones {
+        <<service>>
+        +point_in_polygon(lat, lng, polygon) bool
+        +zones_containing_point(db, lat, lng)
+        +validate_ride_end(db, lat, lng)
+    }
+    class WalletService {
+        <<service>>
+        +lock_wallet(db, user_id) Wallet
+        +top_up(db, user_id, amount, max)
+        +charge_ride(db, user_id, ride_id, amount)
+        +charge_fine() / refund_fine()
+        +ensure_can_start_ride(db, user_id)
+    }
+    class FineService {
+        <<service>>
+        +issue_parking_fine(db, admin, ride_id, lat, lng, amount, reason) Fine
+        +cancel_fine(db, fine_id) Fine
+    }
+    class TelemetryService {
+        <<service>>
+        +publish_event(ping) event_id
+    }
+    class Worker {
+        <<process>>
+        +consume_once(redis) XREADGROUP/XACK
+        +run_periodic_jobs() every 30 s
+    }
+    class TelemetryProcessor {
+        <<service>>
+        +process_event(db, fields) str
+    }
+    class PeriodicJobs {
+        <<service>>
+        +expire_overdue_reservations(db)
+        +flag_low_battery(db)
+        +flag_silent_scooters(db)
+    }
+
+    RidesRouter --> RideService
+    ReservationsRouter --> ReservationService
+    WalletRouter --> WalletService
+    FinesRouter --> FineService
+    TelemetryRouter --> TelemetryService
+    RideService --> ScooterState
+    RideService --> Zones
+    RideService --> WalletService
+    RideService --> ReservationService
+    ReservationService --> ScooterState
+    FineService --> Zones
+    FineService --> WalletService
+    Worker --> TelemetryProcessor
+    Worker --> PeriodicJobs
+    PeriodicJobs --> ReservationService
+    PeriodicJobs --> ScooterState
+    note for Idempotency "Every mutating POST of Rides, Reservations,<br>Wallet and Fines routers runs inside run_idempotent()"

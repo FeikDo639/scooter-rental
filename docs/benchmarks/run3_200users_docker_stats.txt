@@ -1,0 +1,7 @@
+angry_lovelace cpu=54.20% mem=59.03MiB / 38.8GiB
+scooter-rental-worker-1 cpu=68.96% mem=65.67MiB / 38.8GiB
+scooter-rental-api-1 cpu=109.33% mem=189.8MiB / 38.8GiB
+scooter-rental-api-2 cpu=108.61% mem=190.8MiB / 38.8GiB
+scooter-rental-nginx-1 cpu=8.18% mem=16.52MiB / 38.8GiB
+scooter-rental-postgres-1 cpu=58.74% mem=234.2MiB / 38.8GiB
+scooter-rental-redis-1 cpu=5.33% mem=21.8MiB / 38.8GiB

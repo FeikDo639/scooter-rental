@@ -79,8 +79,8 @@ no duplicates (idempotent insert by event id).
 ---
 
 ## Shared deliverables (split evenly)
-- [ ] HLD / LLD (class + sequence) / ERD diagrams as images for slides (start from `docs/ARCHITECTURE.md` mermaid)
-- [ ] Requirements doc: ≥5 functional, ≥5 measurable non-functional, capacity estimation (users, RPS, storage)
-- [ ] Load / concurrency benchmark (e.g. `locust` or `k6`) with real results saved to `docs/benchmarks/`
+- [x] HLD / LLD (class + sequence) / ERD diagrams as images for slides (start from `docs/ARCHITECTURE.md` mermaid)
+- [x] Requirements doc: ≥5 functional, ≥5 measurable non-functional, capacity estimation (users, RPS, storage)
+- [x] Load / concurrency benchmark (e.g. `locust` or `k6`) with real results saved to `docs/benchmarks/`
 - [ ] Slide deck 7–10 slides 16:9, repo link on slide 1
 - [ ] Rehearse clean-clone boot: `git clone … && docker compose up --build`

@@ -1,0 +1,19 @@
+flowchart LR
+    client["Rider app / admin panel<br/>curl / Swagger UI"] -->|"HTTP :8080<br/>JWT"| nginx["nginx 1.27<br/>load balancer<br/>proxy_next_upstream"]
+    device["Scooter IoT device"] -->|"POST /telemetry<br/>X-Device-Key"| nginx
+    nginx --> api1["api replica 1<br/>FastAPI + uvicorn (2 workers)"]
+    nginx --> api2["api replica 2<br/>FastAPI + uvicorn (2 workers)"]
+    api1 & api2 -->|"SQL, row locks<br/>(CP path)"| pg[("PostgreSQL 16<br/>source of truth<br/>13 tables")]
+    api1 & api2 -->|"XADD telemetry<br/>(AP path)"| redis[("Redis 7<br/>Stream 'telemetry'<br/>AOF on")]
+    redis -->|"XREADGROUP / XACK"| worker["worker<br/>telemetry consumer +<br/>periodic jobs every 30 s"]
+    worker -->|"insert pings, update scooters,<br/>expire reservations"| pg
+    migrate["migrate (one-shot)<br/>alembic upgrade head + seed"] --> pg
+    subgraph compose["docker compose (one network, named volumes pgdata / redisdata)"]
+        nginx
+        api1
+        api2
+        pg
+        redis
+        worker
+        migrate
+    end
