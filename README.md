@@ -77,6 +77,12 @@ Shared (everyone): diagrams (HLD/LLD/ERD), slide deck, load benchmark.
 | POST | `/api/v1/reservations/{id}/cancel` | owner/admin | **Idempotency-Key** |
 | GET | `/api/v1/reservations` | user | own reservations, filter by `status` |
 | GET | `/api/v1/reservations/{id}` | owner/admin | |
+| GET | `/api/v1/wallet` | user | own wallet (created on first access) |
+| POST | `/api/v1/wallet/topup` | user | **Idempotency-Key**, wallet row lock |
+| GET | `/api/v1/wallet/transactions` | user | append-only ledger, filter by `type` |
+| POST | `/api/v1/fines` | admin | **Idempotency-Key**, fine for a scooter left in a NO_PARKING zone |
+| POST | `/api/v1/fines/{id}/cancel` | admin | **Idempotency-Key**, refund as a new ledger row |
+| GET | `/api/v1/fines`, `/api/v1/fines/{id}` | owner/admin | |
 | GET | `/health`, `/health/ready` | public | liveness / readiness |
 
 Errors use one shape: `{"error": {"code": "scooter_unavailable", "message": "..."}}`.
@@ -99,6 +105,7 @@ docs/           # ARCHITECTURE.md (HLD, CAP/PACELC, ERD), TEAM_TASKS.md, AI_USE.
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — HLD, CAP/PACELC, concurrency & idempotency design, ERD, sequence diagram
+- [docs/WALLET.md](docs/WALLET.md) — module 5: wallet ledger, ride debit, parking fines
 - [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md) — what is left and who does what
 - [CONTRIBUTING.md](CONTRIBUTING.md) — branch / PR workflow
 - [docs/AI_USE.md](docs/AI_USE.md) — AI-use statement
