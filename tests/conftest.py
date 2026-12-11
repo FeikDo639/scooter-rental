@@ -13,6 +13,9 @@ from app.main import app
 from app.models import Role, Scooter, ScooterStatus, User
 
 TABLES = [
+    "wallet_transactions",
+    "fines",
+    "wallets",
     "payments",
     "rides",
     "tariffs",

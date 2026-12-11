@@ -6,9 +6,12 @@ from app.models.ride import Payment, PaymentStatus, Ride, RideStatus, Tariff
 from app.models.scooter import Scooter, ScooterStatus, ScooterStatusLog
 from app.models.telemetry import TelemetryEvent
 from app.models.user import Role, User
+from app.models.wallet import Fine, FineStatus, Wallet, WalletTransaction, WalletTxType
 
 __all__ = [
     "Base",
+    "Fine",
+    "FineStatus",
     "GeoZone",
     "IdempotencyKey",
     "Payment",
@@ -24,5 +27,8 @@ __all__ = [
     "Tariff",
     "TelemetryEvent",
     "User",
+    "Wallet",
+    "WalletTransaction",
+    "WalletTxType",
     "ZoneType",
 ]

@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +21,9 @@ class Settings(BaseSettings):
     telemetry_api_key: str = "dev-device-key-change-me"
     telemetry_stream: str = "telemetry"
     telemetry_stream_maxlen: int = 100_000
+
+    fine_no_parking_amount: Decimal = Decimal("2000.00")
+    wallet_max_topup: Decimal = Decimal("500000.00")
 
     seed_admin_email: str = "admin@example.com"
     seed_admin_password: str = "admin12345"

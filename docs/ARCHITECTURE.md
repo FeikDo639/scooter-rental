@@ -24,7 +24,7 @@ flowchart LR
 
 | Data | Choice | Why |
 |---|---|---|
-| Scooter status, reservations, rides, payments | **CP** / PACELC **PC/EC** | Double-booking one scooter or double-charging a user is unacceptable. One PostgreSQL primary is the single source of truth; under a partition between API and DB requests fail (503) instead of answering with stale data. |
+| Scooter status, reservations, rides, payments, wallets, fines | **CP** / PACELC **PC/EC** | Double-booking one scooter or double-charging a user is unacceptable. One PostgreSQL primary is the single source of truth; under a partition between API and DB requests fail (503) instead of answering with stale data. |
 | Telemetry (GPS, battery), scooter map | **AP** / PACELC **PA/EL** | Location a few seconds old is fine; we prefer low latency and availability. Pings go through Redis and are applied asynchronously by a worker. |
 
 Normal-case latency vs consistency (the "ELC" part): writes to scooter state use `SELECT ... FOR UPDATE` in a
@@ -152,4 +152,5 @@ repeating columns; enums are `VARCHAR + CHECK` (easier to extend in migrations t
 Indexes: `ix_scooters_status_battery` (map / list filter), `ix_reservations_status_expires` (expiry worker scan),
 partial unique indexes for active reservations, `ix_status_log_scooter_created` (history per scooter).
 
-**Teammates add**: `tariffs`, `rides`, `payments`, `geo_zones`, `telemetry_events` (see TEAM_TASKS.md) → 10 tables total.
+**Teammates add**: `tariffs`, `rides`, `payments`, `geo_zones`, `telemetry_events` (see TEAM_TASKS.md), and module 5
+`wallets`, `wallet_transactions` (append-only ledger), `fines` (see [WALLET.md](WALLET.md)) → 13 tables total.

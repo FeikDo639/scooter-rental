@@ -14,7 +14,7 @@ from app.core.errors import AppError, not_found
 from app.models.reservation import Reservation, ReservationStatus
 from app.models.ride import Payment, PaymentStatus, Ride, RideStatus, Tariff
 from app.models.scooter import Scooter, ScooterStatus
-from app.services import zones
+from app.services import wallet_service, zones
 from app.services.reservation_service import expire_if_overdue
 from app.services.scooter_state import transition
 
@@ -64,6 +64,7 @@ def start_ride(db: Session, user_id: uuid.UUID, scooter_id: uuid.UUID) -> Ride:
     )
     if active_ride is not None:
         raise AppError(409, "active_ride_exists", "User already has an active ride")
+    wallet_service.ensure_can_start_ride(db, user_id)
 
     scooter = _lock_scooter(db, scooter_id)
     user_res = db.scalar(
@@ -158,4 +159,6 @@ def end_ride(
     )
     db.add(payment)
     db.flush()
+    # The ride owner pays from the wallet (also when an admin ends the ride); the balance may go negative.
+    wallet_service.charge_ride(db, ride.user_id, ride.id, price)
     return ride, payment
