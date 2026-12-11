@@ -105,6 +105,10 @@ docs/           # ARCHITECTURE.md (HLD, CAP/PACELC, ERD), TEAM_TASKS.md, AI_USE.
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — HLD, CAP/PACELC, concurrency & idempotency design, ERD, sequence diagram
+- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — functional / measurable non-functional requirements, capacity estimation
+- [docs/diagrams/](docs/diagrams/README.md) — HLD, ERD, LLD (class + sequence) as PNG/SVG for slides
+- [docs/benchmarks/](docs/benchmarks/README.md) — load, concurrency and fault-injection results (Locust)
+- [docs/test-reports/pytest.txt](docs/test-reports/pytest.txt) — full test run with coverage
 - [docs/WALLET.md](docs/WALLET.md) — module 5: wallet ledger, ride debit, parking fines
 - [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md) — what is left and who does what
 - [CONTRIBUTING.md](CONTRIBUTING.md) — branch / PR workflow
