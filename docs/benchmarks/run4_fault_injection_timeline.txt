@@ -1,0 +1,10 @@
+05:34:49 t=0s load start: 50 users, 90 s
+05:35:19 t=30s docker kill scooter-rental-api-1
+05:35:29 t=40s docker kill scooter-rental-worker-1
+05:35:39 t=50s docker start scooter-rental-worker-1
+05:35:49 t=60s docker start scooter-rental-api-1
+05:36:28 t=90s load end
+telemetry accepted (202) by API during run: 6373
+telemetry_events inserted during run: 0
+duplicate event_id rows: 
+redis pending (unacked) after run: 0
